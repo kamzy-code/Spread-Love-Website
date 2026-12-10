@@ -3,6 +3,8 @@ import { AdminUser, AuthStatus } from "@/lib/types";
 
 const apiUrl = process.env.NEXT_PUBLIC_API_URL;
 const publicRoutes = ["/admin"];
+// The login button spins until this call settles, so it must not hang.
+const AUTH_TIMEOUT_MS = 30_000;
 
 interface AdminAuthState {
   user: AdminUser | null;
@@ -28,9 +30,12 @@ export const useAdminAuthStore = create<AdminAuthState>((set, get) => ({
     let retries = 2;
 
     while (retries >= 0) {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), AUTH_TIMEOUT_MS);
       try {
         const res = await fetch(`${apiUrl}/auth/me`, {
           credentials: "include",
+          signal: controller.signal,
         });
 
         if (res.status === 401) {
@@ -44,10 +49,14 @@ export const useAdminAuthStore = create<AdminAuthState>((set, get) => ({
         set({ user: data.user, authStatus: "authenticated", authError: null });
         break;
       } catch (err) {
+        // A timeout isn't retried — that would triple the wait.
+        if (controller.signal.aborted) retries = 0;
         if (retries === 0) {
           const message = err instanceof Error ? err.message : "Network error";
           set({ authError: message, authStatus: "error" });
         }
+      } finally {
+        clearTimeout(timeoutId);
       }
       retries--;
     }
