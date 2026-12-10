@@ -28,8 +28,8 @@ export default function LoginForm() {
       rememberMe: boolean;
     }) => login(formBody),
 
-    retry: 3,
-
+    // No retry: a wrong password stays wrong, and every attempt counts
+    // against the server's failed sign-in limit.
     onError: (error) => {
       if (error.message.includes("Email")) {
         console.error("invalid Email:", error);

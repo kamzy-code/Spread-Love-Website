@@ -7,7 +7,7 @@ const contactInfo = [
     {
         icon: <Phone className="h-6 w-6" />,
         title: "Phone",
-        details: "+234 812 851 1397",
+        details: "+234 812 851 3397",
         description: "Mon-Sat 7:30AM-8PM WAT",
     },
     {

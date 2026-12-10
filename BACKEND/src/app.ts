@@ -14,7 +14,8 @@ import serviceRouter from "./routes/serviceRoute";
 import recordingRouter from "./routes/recordingRoute";
 import ratingTemplateRouter from "./routes/ratingTemplateRoute";
 import bookingPopupRouter from "./routes/bookingPopupRoute";
-import rateLimit from "express-rate-limit";
+import { apiLimiter } from "./middlewares/apiRateLimit";
+import { clientIp } from "./utils/clientIp";
 import cookieParser from "cookie-parser";
 import { errorHandler } from "./middlewares/errorHandler";
 import logger from "./utils/logger";
@@ -48,15 +49,7 @@ app.use(
 );
 app.use(cookieParser());
 
-const limiter = rateLimit({
-  windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 100, // Limit each IP to 100 requests per windowMs
-  message: { message: "Too many requests. Please try again in a few minutes." },
-  // Paystack webhook retries can burst from the same IP; signature
-  // verification is the auth barrier, rate limiting adds nothing here.
-  skip: (req) => req.originalUrl === "/api/payment/webhook",
-});
-app.use("/api", limiter);
+app.use("/api", apiLimiter);
 
 app.use((req, res, next) => {
   if (req.originalUrl === "/") {
@@ -69,7 +62,7 @@ app.use((req, res, next) => {
     action: "LOG_REQUEST",
     method: req.method,
     url: req.originalUrl,
-    ip: req.ip,
+    ip: clientIp(req),
   });
 
   next();

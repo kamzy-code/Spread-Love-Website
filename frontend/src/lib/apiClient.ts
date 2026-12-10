@@ -24,16 +24,19 @@ async function doFetch(
 ): Promise<Response> {
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), DEFAULT_TIMEOUT_MS);
+  // A caller's signal (React Query passes one) cancels through the same
+  // controller, so it never replaces the timeout.
+  options?.signal?.addEventListener("abort", () => controller.abort());
 
   try {
     return await fetch(`${apiUrl}${endpoint}`, {
       credentials: "include",
+      ...options,
       headers: {
         "Content-Type": "application/json",
         ...options?.headers,
       },
-      signal: options?.signal ?? controller.signal,
-      ...options,
+      signal: controller.signal,
     });
   } catch (err) {
     if (err instanceof DOMException && err.name === "AbortError") {

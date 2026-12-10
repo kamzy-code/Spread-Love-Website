@@ -17,6 +17,7 @@ import {
 import { BookingFormValues } from "@/lib/bookingValidation";
 import { FormField, FormSelect, FormTextArea } from "./FormFields";
 import { RelationshipSelect } from "./RelationshipSelect";
+import { OccasionSelect } from "./OccasionSelect";
 
 interface RecipientCardProps {
   index: number;
@@ -82,17 +83,16 @@ export const RecipientCard: React.FC<RecipientCardProps> = ({
           {...register(`recipients.${index}.country`)}
         />
 
-        <FormSelect
-          label="Occasion *"
-          options={[
-            { value: "", label: "Select Occasion" },
-            ...services.map((service) => ({
-              value: service.title,
-              label: service.title,
-            })),
-          ]}
-          error={errors?.occassion?.message}
-          {...register(`recipients.${index}.occassion`)}
+        <Controller
+          control={control}
+          name={`recipients.${index}.occassion`}
+          render={({ field, fieldState }) => (
+            <OccasionSelect
+              value={field.value}
+              onChange={field.onChange}
+              error={fieldState.error?.message}
+            />
+          )}
         />
 
         <FormSelect

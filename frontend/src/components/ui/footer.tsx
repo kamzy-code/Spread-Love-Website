@@ -83,7 +83,7 @@ function Footer() {
                 <Phone className="h-6 w-6 text-brand-end" />
                 <div>
                     <h1 >+234 901 753 9148</h1>
-                    <h1 >+234 812 851 1397</h1>
+                    <h1 >+234 812 851 3397</h1>
                 </div>
                 
               </li>
